@@ -1,4 +1,4 @@
-# ⚡ Ampere
+#  Ampere
  
 **Ampere** is a Flutter app that calculates Egyptian household electricity bills using the tiered tariff, with a monthly history and consumption chart.
  
