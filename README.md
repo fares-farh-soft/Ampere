@@ -2,7 +2,7 @@
  
 **Ampere** is a Flutter app that calculates Egyptian household electricity bills using the tiered tariff, with a monthly history and consumption chart.
  
-**أمبير** تطبيق Flutter لحساب فاتورة الكهرباء المنزلي في مصر بنظام الشرائح، مع سجل شهري ورسم بياني للاستهلاك.
+**أمبير** تطبيق  لحساب فاتورة الكهرباء المنزلي في بنظام الشرائح، مع سجل شهري ورسم بياني للاستهلاك.
 
  Download Ampere (APK)](https://github.com/fares-farh-soft/Ampere/releases/latest)
  
