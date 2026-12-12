@@ -1,0 +1,17 @@
+{
+  "id": "egypt_residential_2026_08",
+  "country": "EG",
+  "currency": "EGP",
+  "effective_from": "2026-08-01",
+  "last_verified": "2026-12-12",
+  "source_note": "تعريفة الاستهلاك المنزلي المعلنة من وزارة الكهرباء والطاقة المتجددة اعتبارا من 1 أغسطس 2026.",
+  "tiers": [
+    { "up_to_kwh": 50, "price_piasters": 68 },
+    { "up_to_kwh": 100, "price_piasters": 87 },
+    { "up_to_kwh": 200, "price_piasters": 106 },
+    { "up_to_kwh": 350, "price_piasters": 174 },
+    { "up_to_kwh": 650, "price_piasters": 218 },
+    { "up_to_kwh": 1000, "price_piasters": 235 },
+    { "up_to_kwh": null, "price_piasters": 289, "flat_on_total": true }
+  ]
+}
