@@ -1,55 +1,93 @@
-# حاسبة فاتورة الكهرباء (Ampere)
-
-تطبيق Flutter لحساب فاتورة الكهرباء المنزلي في مصر بنظام الشرائح، مع سجل شهري ورسم بياني.
-
-## المميزات
+# ⚡ Ampere
+ 
+**Ampere** is a Flutter app that calculates Egyptian household electricity bills using the tiered tariff, with a monthly history and consumption chart.
+ 
+**أمبير** تطبيق Flutter لحساب فاتورة الكهرباء المنزلي في مصر بنظام الشرائح، مع سجل شهري ورسم بياني للاستهلاك.
+ 
+<!-- Add screenshots here, e.g.:
+<p align="center">
+  <img src="screenshots/splash.png" width="200" />
+  <img src="screenshots/calculator.png" width="200" />
+  <img src="screenshots/history.png" width="200" />
+  <img src="screenshots/tablet.png" width="400" />
+</p>
+-->
+ 
+## Features | المميزات
+ 
+- Calculate the bill from the monthly consumption, or from the previous and current meter readings.
+- Per-tier cost breakdown, and a hint showing how close you are to the next, more expensive tier.
+- Monthly history saved on the device, with a bar chart (`fl_chart`).
+- Animated intro, responsive layout (phone, tablet, landscape), light and dark themes.
+- Arabic RTL interface. Works fully offline, needs no permissions, collects no data.
+ 
+---
+ 
 - حساب الفاتورة من الاستهلاك مباشرة أو من قراءتي العداد (السابقة والحالية).
-- تفاصيل الحساب لكل شريحة، وتنبيه عند الاقتراب من الشريحة الأعلى.
-- سجل الفواتير الشهرية محفوظ على الجهاز مع رسم بياني (fl_chart).
-- يعمل بدون إنترنت، وبدون أي صلاحيات.
-- واجهة عربية RTL، ووضع داكن تلقائي.
-
-## البنية
+- تفاصيل التكلفة لكل شريحة، وتنبيه عند الاقتراب من الشريحة الأغلى.
+- سجل شهري محفوظ على الجهاز مع رسم بياني.
+- افتتاحية متحركة وتصميم متجاوب (موبايل وتابلت)، ووضعين فاتح وداكن.
+- واجهة عربية، تعمل بدون إنترنت وبدون أي صلاحيات ولا تجمع أي بيانات.
+ 
+## Tech stack
+ 
+| Area | Choice |
+| --- | --- |
+| Framework | Flutter (Material 3) |
+| State management | `flutter_bloc` (Bloc + Cubit) |
+| Local storage | `shared_preferences` |
+| Charts | `fl_chart` |
+| Testing | `flutter_test`, `bloc_test` |
+ 
+## Architecture
+ 
 ```
 lib/
-  core/            ثيم، نصوص، دوال تنسيق وتحليل الأرقام
+  core/              theme, strings, formatters, number parsing, responsive helpers
   features/
-    bill/          domain (الحساب) / data (تحميل الشرائح) / presentation (Bloc + شاشات)
-    history/       سجل الفواتير (Cubit + SharedPreferences + الرسم البياني)
-    about/         عرض الشرائح والتنبيه القانوني
-assets/tariff/     ملف الشرائح والأسعار (JSON)
-test/              Unit tests للحساب والـ Bloc والسجل
+    bill/            domain (calculation) / data (tariff loading) / presentation (Bloc + UI)
+    history/         saved bills (Cubit + local storage + chart)
+    about/           tariff table and disclaimer
+assets/tariff/       tariff prices as JSON
+test/                unit tests
 ```
-منطق الحساب (`features/bill/domain`) Dart خالص بدون أي اعتماد على Flutter. كل الأسعار بالقروش (أعداد صحيحة) لتفادي أخطاء الكسور.
-
-## التشغيل لأول مرة
+ 
+Design decisions:
+- The calculation logic (`features/bill/domain`) is **pure Dart** with no Flutter dependency, so it is easy to test.
+- All money is handled as **integer piasters**, which avoids floating point rounding errors.
+- Tariff prices live in a **JSON asset**, so a price change does not touch the code.
+ 
+## Getting started
+ 
 ```bash
-flutter create --org com.YOURNAME --project-name Ampere --platforms android Ampere_app
-```
-ثم انسخ المجلدات `lib` و`test` و`assets` والملفين `pubspec.yaml` و`analysis_options.yaml` من هذا المشروع إلى `Ampere_app` (استبدل الموجود)، وبعدها:
-```bash
-cd Ampere_app
+git clone https://github.com/fares-farh-soft/Ampere.git
+cd Ampere
 flutter pub get
-flutter analyze
-flutter test
 flutter run
 ```
-غيّر `YOURNAME` إلى اسم خاص بك، لأن الـ applicationId (مثل `com.yourname.Ampere`) لا يمكن تغييره بعد النشر على Google Play.
-
-## تحديث الأسعار
-عدّل `assets/tariff/egypt_residential_2026_08.json` فقط (الأسعار بالقروش). عند وجود تعريفة جديدة:
-1. أضف ملفاً جديداً أو عدّل الحالي، وغيّر `effective_from`.
-2. حدّث `defaultAssetPath` في `tariff_repository.dart` لو غيّرت اسم الملف.
-3. حدّث التست في `test/support/test_tariff.dart` و`bill_calculator_test.dart` بالأرقام الجديدة.
-
-`flat_on_total: true` على الشريحة الأخيرة معناه أن الاستهلاك كله يُحاسب بسعرها عند تجاوز 1000 ك.و.س (وليس الجزء الزائد فقط). لو تأكدت أن الحساب تصاعدي فغيّرها إلى `false`.
-
-## قبل النشر على Google Play
-- [ ] تأكيد الأسعار وطريقة حساب الشريحة 7 من مصدر رسمي (موقع جهاز تنظيم مرفق الكهرباء أو شركة التوزيع).
-- [ ] أيقونة التطبيق (`flutter_launcher_icons`) وشاشة البداية.
-- [ ] توقيع التطبيق (keystore) وبناء `flutter build appbundle`.
-- [ ] رفع `PRIVACY_POLICY.md` على رابط عام (مثل GitHub Pages) واستخدامه في صفحة المتجر.
-- [ ] نموذج Data safety: التطبيق لا يجمع ولا يشارك أي بيانات.
-- [ ] لقطات شاشة، ووصف عربي، وتصنيف Tools أو Finance.
-- [ ] عدم استخدام شعارات أو أسماء جهات حكومية في الأيقونة أو الاسم (سياسة الانتحال في المتجر).
-- [ ] الحساب الشخصي الجديد على Play يتطلب اختباراً مغلقاً (12 مختبراً لمدة 14 يوماً) قبل النشر العام، راجع شروط Google الحالية.
+ 
+Run the checks:
+ 
+```bash
+flutter analyze
+flutter test
+```
+ 
+## Updating the tariff
+ 
+Edit `assets/tariff/egypt_residential_2026_08.json` (prices are in piasters per kWh), then update the expected values in `test/support/test_tariff.dart` and `test/bill/bill_calculator_test.dart`.
+ 
+On the last tier, `"flat_on_total": true` means the **whole** consumption is billed at that tier's price once it is reached. Set it to `false` if only the part above the limit should be billed at that price.
+ 
+## Disclaimer
+ 
+Results are estimates based on the published household tariff. The official bill may differ because of other charges, meter type, or tariff changes. This is an independent app and is not affiliated with any government body or electricity company.
+ 
+## Privacy
+ 
+The app collects no personal data and never connects to a server. Saved bills stay on your device. See [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+ 
+## Author
+ 
+**Fares Mohamed Farh**, Flutter developer. [GitHub](https://github.com/fares-farh-soft)
+ 
